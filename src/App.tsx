@@ -1,74 +1,110 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import { Navigation } from "./components/Navigation";
 import { Hero } from "./components/Hero";
 import { Portfolio } from "./components/Portfolio";
+import { UxPrinciples } from "./components/UxPrinciples";
 import { About } from "./components/About";
 import { Contact } from "./components/Contact";
 import { CustomCursor } from "./components/CustomCursor";
 import { Experience } from "./components/Experience";
+import { MarqueeRibbon } from "./components/MarqueeRibbon";
 import { RamsCaseStudy } from "./components/RamsCaseStudy";
+import { ReferoCaseStudy } from "./components/ReferoCaseStudy";
 import { MSCGoCaseStudy } from "./components/MSCGoCaseStudy";
-import { INodeCaseStudy } from "./components/iNodeCaseStudy";
+import { RaneAgroTechCaseStudy } from "./components/RaneAgroTechCaseStudy";
+import { PriyankaCaseStudy } from "./components/PriyankaCaseStudy";
 
-type View = "home" | "rams-case-study" | "msc-case-study" | "inode-case-study";
-
-export default function App() {
-  const [currentView, setCurrentView] = useState<View>("home");
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
-
+// Scroll to top on route change
+function ScrollToTop() {
+  const { pathname } = useLocation();
   useEffect(() => {
-    document.documentElement.classList.toggle("light", theme === "light");
-  }, [theme]);
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, [pathname]);
+  return null;
+}
 
-  const handleViewChange = (view: View) => {
-    setCurrentView(view);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  if (currentView === "rams-case-study") {
-    return (
-      <div className="min-h-screen" style={{ background: "#000", cursor: "none" }}>
-        <CustomCursor />
-        <RamsCaseStudy onBack={() => handleViewChange("home")} />
-      </div>
-    );
-  }
-
-  if (currentView === "msc-case-study") {
-    return (
-      <div className="min-h-screen" style={{ background: "#000", cursor: "none" }}>
-        <CustomCursor />
-        <MSCGoCaseStudy onBack={() => handleViewChange("home")} />
-      </div>
-    );
-  }
-
-  if (currentView === "inode-case-study") {
-    return (
-      <div className="min-h-screen" style={{ background: "#000", cursor: "none" }}>
-        <CustomCursor />
-        <INodeCaseStudy onBack={() => handleViewChange("home")} />
-      </div>
-    );
-  }
-
+function HomePage() {
+  const navigate = useNavigate();
   return (
-    <div className="min-h-screen" style={{ cursor: "none" }}>
+    <div className="min-h-screen" style={{ background: "#ffffff", cursor: "none" }}>
       <CustomCursor />
-      <Navigation theme={theme} onToggleTheme={() => setTheme(t => t === "dark" ? "light" : "dark")} />
+      <Navigation />
       <main>
         <Hero />
         <Portfolio
           onViewCaseStudy={(id) => {
-            if (id === "rams") handleViewChange("rams-case-study");
-            if (id === "msc") handleViewChange("msc-case-study");
-            if (id === "inode") handleViewChange("inode-case-study");
+            if (id === "rams") navigate("/rams");
+            if (id === "refero") navigate("/refero");
+            if (id === "msc") navigate("/msc");
+            if (id === "rane") navigate("/rane");
+            if (id === "priyanka") navigate("/priyanka");
           }}
+        />
+        <UxPrinciples />
+        <MarqueeRibbon
+          words={[
+            "Hick's Law", "Fitts's Law", "Jakob's Law", "Miller's Law",
+            "Peak-End Rule", "Aesthetic-Usability", "Doherty Threshold",
+          ]}
+          speed={36}
+          background="#fafafa"
         />
         <Experience />
         <About />
         <Contact />
       </main>
     </div>
+  );
+}
+
+function CaseStudyShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen" style={{ background: "#ffffff", cursor: "none" }}>
+      <CustomCursor />
+      {children}
+    </div>
+  );
+}
+
+function RamsPage() {
+  const navigate = useNavigate();
+  return <CaseStudyShell><RamsCaseStudy onBack={() => navigate("/")} /></CaseStudyShell>;
+}
+function ReferoPage() {
+  const navigate = useNavigate();
+  return <CaseStudyShell><ReferoCaseStudy onBack={() => navigate("/")} /></CaseStudyShell>;
+}
+function MscPage() {
+  const navigate = useNavigate();
+  return <CaseStudyShell><MSCGoCaseStudy onBack={() => navigate("/")} /></CaseStudyShell>;
+}
+function RanePage() {
+  const navigate = useNavigate();
+  return <CaseStudyShell><RaneAgroTechCaseStudy onBack={() => navigate("/")} /></CaseStudyShell>;
+}
+function PriyankPage() {
+  const navigate = useNavigate();
+  return <CaseStudyShell><PriyankaCaseStudy onBack={() => navigate("/")} /></CaseStudyShell>;
+}
+
+export default function App() {
+  useEffect(() => {
+    document.documentElement.classList.add("light");
+  }, []);
+
+  return (
+    <BrowserRouter>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/rams" element={<RamsPage />} />
+        <Route path="/refero" element={<ReferoPage />} />
+        <Route path="/msc" element={<MscPage />} />
+        <Route path="/rane" element={<RanePage />} />
+        <Route path="/priyanka" element={<PriyankPage />} />
+        <Route path="*" element={<HomePage />} />
+      </Routes>
+    </BrowserRouter>
   );
 }

@@ -81,15 +81,15 @@ export function AnimatedTestimonials({ testimonials, autoplay = true }: { testim
 
         {/* Nav buttons */}
         <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
-          <button onClick={prev} style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--bg3)', border: '1px solid var(--border2)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background .2s' }}
+          <button onClick={prev} style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--bg3)', border: '1px solid var(--border2)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background .2s', color: 'var(--text)' }}
             onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'var(--bg2)' }}
             onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'var(--bg3)' }}>
-            <ArrowLeft size={15} color="var(--text)" />
+            <ArrowLeft size={15} />
           </button>
-          <button onClick={next} style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--bg3)', border: '1px solid var(--border2)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background .2s' }}
+          <button onClick={next} style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--bg3)', border: '1px solid var(--border2)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background .2s', color: 'var(--text)' }}
             onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'var(--bg2)' }}
             onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'var(--bg3)' }}>
-            <ArrowRight size={15} color="var(--text)" />
+            <ArrowRight size={15} />
           </button>
         </div>
       </div>

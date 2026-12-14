@@ -1,0 +1,20 @@
+<svg viewBox="0 0 211 214" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <mask id="m" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="211" height="214">
+    <rect x="1.211" y="1.211" width="208.577" height="211" rx="47.239" stroke="#9331F0" stroke-width="2.4225"/>
+    <rect x="41.035" y="41.667" width="36.822" height="130.088" rx="5.33" fill="#9331F0"/>
+    <path d="M90.938 46.996C90.938 44.053 93.325 41.667 96.268 41.667H119.04C150.213 41.667 175.484 66.938 175.484 98.111V101.503C175.484 101.904 175.158 102.23 174.757 102.23H120.008C103.954 102.23 90.938 89.214 90.938 73.16V46.996Z" fill="#9331F0"/>
+    <path d="M90.938 166.426C90.938 169.37 93.325 171.756 96.268 171.756H119.04C150.213 171.756 175.484 146.485 175.484 115.312V111.92C175.484 111.519 175.158 111.193 174.757 111.193H120.008C103.954 111.193 90.938 124.208 90.938 140.263V166.426Z" fill="#9331F0"/>
+  </mask>
+  <g mask="url(#m)">
+    <rect width="211.18" height="213.182" fill="url(#g)"/>
+  </g>
+  <defs>
+    <linearGradient id="g" x1="5.954" y1="5.249" x2="204.726" y2="209.81" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8E40EA"/>
+      <stop offset="0.362" stop-color="#873CEA"/>
+      <stop offset="0.465" stop-color="#863BEA"/>
+      <stop offset="0.641" stop-color="#7732E9"/>
+      <stop offset="1" stop-color="#6829E8"/>
+    </linearGradient>
+  </defs>
+</svg>

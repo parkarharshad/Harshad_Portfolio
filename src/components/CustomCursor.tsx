@@ -55,11 +55,11 @@ export function CustomCursor() {
         position: 'fixed', top: 0, left: 0,
         width: 6, height: 6,
         borderRadius: '50%',
-        background: '#fff',
+        background: 'var(--text)',
         marginLeft: -3, marginTop: -3,
         pointerEvents: 'none',
         zIndex: 99999,
-        transition: 'opacity 0.15s',
+        transition: 'opacity 0.15s, background 0.3s',
         willChange: 'transform',
       }} />
 
@@ -68,11 +68,12 @@ export function CustomCursor() {
         position: 'fixed', top: 0, left: 0,
         width: 32, height: 32,
         borderRadius: '50%',
-        border: '1px solid rgba(255,255,255,0.4)',
+        border: '1px solid var(--text)',
+        opacity: 0.4,
         marginLeft: -16, marginTop: -16,
         pointerEvents: 'none',
         zIndex: 99998,
-        transition: 'width 0.2s, height 0.2s, margin 0.2s',
+        transition: 'width 0.2s, height 0.2s, margin 0.2s, border-color 0.3s',
         willChange: 'transform',
       }} />
     </>

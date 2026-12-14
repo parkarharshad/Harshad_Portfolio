@@ -1,20 +1,29 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { Menu, X, Sun, Moon } from 'lucide-react'
+import { Menu, X, ArrowUpRight } from 'lucide-react'
 
-interface Props { theme: 'dark' | 'light'; onToggleTheme: () => void }
+interface Props { theme?: 'dark' | 'light'; onToggleTheme?: () => void }
 
 const links = [
   { label: 'Work',         href: '#portfolio'  },
+  { label: 'Principles',   href: '#principles' },
   { label: 'Career',       href: '#experience' },
   { label: 'Testimonials', href: '#about'      },
   { label: 'Contact',      href: '#contact'    },
 ]
 
-export function Navigation({ theme, onToggleTheme }: Props) {
+const INK = '#0a0a0a'
+const BODY = '#404040'
+const MUTE = '#737373'
+const HAIR = 'rgba(10,10,10,0.06)'
+const HAIR_2 = 'rgba(10,10,10,0.10)'
+const ACCENT = '#6366f1'
+const FD = "'Plus Jakarta Sans','Inter',sans-serif"
+const FM = "'Geist Mono','Space Mono',monospace"
+
+export function Navigation(_props: Props) {
   const [scrolled, setScrolled] = useState(false)
-  const [open, setOpen]         = useState(false)
-  const dark = theme === 'dark'
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 40)
@@ -40,355 +49,136 @@ export function Navigation({ theme, onToggleTheme }: Props) {
     }, open ? 300 : 0)
   }
 
-  const pill: React.CSSProperties = {
-    display:        'flex',
-    alignItems:     'center',
-    justifyContent: 'space-between',
-    padding:        '10px 16px',
-    borderRadius:   14,
-    background:     scrolled
-      ? dark ? 'rgba(8,8,8,0.92)' : 'rgba(255,255,255,0.92)'
-      : 'transparent',
-    backdropFilter: scrolled ? 'blur(20px)' : 'none',
-    WebkitBackdropFilter: scrolled ? 'blur(20px)' : 'none',
-    border: scrolled
-      ? dark ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(0,0,0,0.1)'
-      : '1px solid transparent',
-    transition: 'all .35s ease',
-  }
-
-  const iconBtnStyle = (mobile = false): React.CSSProperties => ({
-    width:          34,
-    height:         34,
-    borderRadius:   8,
-    marginLeft:     mobile ? 0 : 4,
-    border:         dark ? '1px solid rgba(255,255,255,0.1)' : '1px solid rgba(0,0,0,0.12)',
-    background:     dark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)',
-    display:        'flex',
-    alignItems:     'center',
-    justifyContent: 'center',
-    color:          'var(--text2)',
-  })
-
-  const hoverBg  = dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'
-  const drawerBg = dark ? 'rgba(10,10,12,0.98)'    : 'rgba(255,255,255,0.98)'
-  const drawerBorder = dark ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(0,0,0,0.08)'
-  const dividerColor = dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'
-
   return (
     <>
-      {/* ── Fixed header ──────────────────────────────────────── */}
       <motion.header
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0,   opacity: 1 }}
-        transition={{ duration: .6, ease: [.22, 1, .36, 1] }}
+        initial={{ y: -60, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         style={{
-          position:   'fixed',
-          top:        0,
-          left:       0,
-          right:      0,
-          zIndex:     100,
-          padding:    scrolled ? '10px 0' : '18px 0',
-          transition: 'padding .3s ease',
+          position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
+          background: scrolled ? 'rgba(255,255,255,0.78)' : 'transparent',
+          backdropFilter: scrolled ? 'blur(20px) saturate(180%)' : 'none',
+          WebkitBackdropFilter: scrolled ? 'blur(20px) saturate(180%)' : 'none',
+          borderBottom: scrolled ? `1px solid ${HAIR}` : '1px solid transparent',
+          transition: 'background 0.3s, border-color 0.3s',
+          paddingLeft: 'clamp(16px,4vw,32px)',
+          paddingRight: 'clamp(16px,4vw,32px)',
         }}
       >
-        <div className="page-container">
-          <div style={pill}>
+        <div style={{
+          maxWidth: 1280, margin: '0 auto',
+          paddingTop: scrolled ? 14 : 20,
+          paddingBottom: scrolled ? 14 : 20,
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          transition: 'padding 0.3s',
+        }}>
+          {/* Logo */}
+          <button
+            onClick={() => { setOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center' }}
+          >
+            <img
+              src="/Color logo.svg"
+              alt="Harshad Parkar"
+              style={{ height: scrolled ? 28 : 32, width: 'auto', display: 'block', transition: 'height 0.3s', flexShrink: 0 }}
+            />
+          </button>
 
-            {/* Logo */}
-            <button
-              onClick={() => { setOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
-              style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'none', border: 'none' }}
-            >
-              <img src="/logo-v2.png" alt="HarshaaDesignss" style={{ height: 48, width: 'auto', display: 'block', objectFit: 'contain' }} />
-            </button>
-
-            {/* ── Desktop nav (≥768px) ─────────────────────────── */}
-            <nav className="hidden md:flex" style={{ alignItems: 'center', gap: 4 }}>
-              {links.map((l, i) => (
-                <motion.button
-                  key={l.label}
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: .1 + i * .06 }}
-                  onClick={() => go(l.href)}
-                  style={{
-                    padding:        '8px 16px',
-                    borderRadius:   10,
-                    fontFamily:     "'Geist Mono','Space Mono',monospace",
-                    fontSize:       11,
-                    letterSpacing:  '.1em',
-                    textTransform:  'uppercase',
-                    color:          'var(--text2)',
-                    background:     'none',
-                    border:         'none',
-                    transition:     'color .2s, background .2s',
-                  }}
-                  onMouseEnter={e => {
-                    const el = e.currentTarget as HTMLElement
-                    el.style.color      = 'var(--text)'
-                    el.style.background = hoverBg
-                  }}
-                  onMouseLeave={e => {
-                    const el = e.currentTarget as HTMLElement
-                    el.style.color      = 'var(--text2)'
-                    el.style.background = 'none'
-                  }}
-                >{l.label}</motion.button>
-              ))}
-
-              {/* Theme toggle */}
-              <button onClick={onToggleTheme} style={iconBtnStyle()}>
-                {dark ? <Sun size={14} /> : <Moon size={14} />}
-              </button>
-
-              {/* CTA */}
+          {/* Desktop nav */}
+          <nav className="hidden md:flex" style={{ alignItems: 'center', gap: 4 }}>
+            {links.map(l => (
               <button
-                onClick={() => go('#contact')}
+                key={l.label}
+                onClick={() => go(l.href)}
                 style={{
-                  marginLeft:   8,
-                  padding:      '9px 20px',
-                  borderRadius: 9999,
-                  background:   'var(--text)',
-                  border:       'none',
-                  fontFamily:   "'Inter',sans-serif",
-                  fontWeight:   600,
-                  fontSize:     13,
-                  color:        'var(--bg)',
-                  transition:   'opacity .2s',
+                  padding: '8px 14px',
+                  fontFamily: FM, fontSize: 10, letterSpacing: '.22em',
+                  textTransform: 'uppercase', color: BODY, fontWeight: 600,
+                  background: 'none', border: 'none', cursor: 'pointer',
+                  transition: 'color 0.2s',
                 }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.opacity = '.85' }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.opacity = '1'   }}
-              >Let's Connect</button>
-            </nav>
-
-            {/* ── Mobile controls (< 768px) ───────────────────── */}
-            <div className="flex md:hidden" style={{ alignItems: 'center', gap: 8 }}>
-              <button onClick={onToggleTheme} style={iconBtnStyle(true)}>
-                {dark ? <Sun size={14} /> : <Moon size={14} />}
-              </button>
-
-              <button
-                onClick={() => setOpen(v => !v)}
-                aria-label={open ? 'Close menu' : 'Open menu'}
-                style={{
-                  width:          36,
-                  height:         36,
-                  borderRadius:   8,
-                  border:         dark ? '1px solid rgba(255,255,255,0.1)' : '1px solid rgba(0,0,0,0.12)',
-                  background:     open
-                    ? dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'
-                    : dark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)',
-                  display:        'flex',
-                  alignItems:     'center',
-                  justifyContent: 'center',
-                  color:          'var(--text)',
-                  transition:     'background .2s',
-                }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = INK }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = BODY }}
               >
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={open ? 'close' : 'open'}
-                    initial={{ rotate: -90, opacity: 0 }}
-                    animate={{ rotate:   0, opacity: 1 }}
-                    exit={{    rotate:  90, opacity: 0 }}
-                    transition={{ duration: .18 }}
-                    style={{ display: 'flex' }}
-                  >
-                    {open ? <X size={18} /> : <Menu size={18} />}
-                  </motion.span>
-                </AnimatePresence>
+                {l.label}
               </button>
-            </div>
+            ))}
 
-          </div>
+            <motion.button
+              onClick={() => go('#contact')}
+              whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+              style={{
+                marginLeft: 12,
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                padding: '10px 18px', borderRadius: 100,
+                background: INK, color: '#fff', border: 'none',
+                fontFamily: FD, fontWeight: 600, fontSize: 12, cursor: 'pointer',
+              }}>
+              Let's connect <ArrowUpRight size={12} />
+            </motion.button>
+          </nav>
+
+          {/* Mobile burger */}
+          <button
+            onClick={() => setOpen(v => !v)}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            className="flex md:hidden"
+            style={{
+              width: 44, height: 44, borderRadius: 8,
+              background: open ? INK : 'transparent',
+              color: open ? '#fff' : INK,
+              border: `1px solid ${HAIR_2}`,
+              alignItems: 'center', justifyContent: 'center',
+              cursor: 'pointer',
+            }}>
+            {open ? <X size={16} /> : <Menu size={16} />}
+          </button>
         </div>
       </motion.header>
 
-      {/* ── Mobile drawer backdrop ────────────────────────────── */}
+      {/* Mobile drawer */}
       <AnimatePresence>
         {open && (
           <motion.div
-            key="backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{    opacity: 0 }}
-            transition={{ duration: .25 }}
-            onClick={() => setOpen(false)}
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
             style={{
-              position:   'fixed',
-              inset:      0,
-              zIndex:     90,
-              background: dark ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.3)',
-              backdropFilter: 'blur(4px)',
-              WebkitBackdropFilter: 'blur(4px)',
-            }}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* ── Mobile drawer panel ───────────────────────────────── */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            key="drawer"
-            initial={{ x: '100%' }}
-            animate={{ x: '0%'   }}
-            exit={{    x: '100%' }}
-            transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-            style={{
-              position:   'fixed',
-              top:        0,
-              right:      0,
-              bottom:     0,
-              zIndex:     95,
-              width:      'min(320px, 85vw)',
-              background: drawerBg,
-              backdropFilter: 'blur(24px)',
-              WebkitBackdropFilter: 'blur(24px)',
-              borderLeft: drawerBorder,
-              display:    'flex',
-              flexDirection: 'column',
-            }}
-          >
-            {/* Drawer header */}
-            <div style={{
-              display:        'flex',
-              alignItems:     'center',
-              justifyContent: 'space-between',
-              padding:        '20px 24px',
-              borderBottom:   `1px solid ${dividerColor}`,
+              position: 'fixed', inset: 0, zIndex: 99,
+              background: 'rgba(255,255,255,0.96)',
+              backdropFilter: 'blur(20px)',
+              display: 'flex', flexDirection: 'column',
+              padding: '100px clamp(16px,5vw,32px) 40px',
             }}>
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <img src="/logo-v2.png" alt="HarshaaDesignss" style={{ height: 40, width: 'auto', display: 'block', objectFit: 'contain' }} />
-              </div>
-              <button
-                onClick={() => setOpen(false)}
+            {links.map((l, i) => (
+              <motion.button
+                key={l.label}
+                initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.05 + i * 0.06 }}
+                onClick={() => go(l.href)}
                 style={{
-                  width: 32, height: 32, borderRadius: 8,
-                  border: dark ? '1px solid rgba(255,255,255,0.1)' : '1px solid rgba(0,0,0,0.1)',
-                  background: dark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: 'var(--text2)',
-                }}
-              ><X size={16} /></button>
-            </div>
-
-            {/* Nav links */}
-            <nav style={{ flex: 1, padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {links.map((l, i) => (
-                <motion.button
-                  key={l.label}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0  }}
-                  transition={{ delay: i * .06, duration: .25 }}
-                  onClick={() => go(l.href)}
-                  style={{
-                    display:       'flex',
-                    alignItems:    'center',
-                    width:         '100%',
-                    padding:       '14px 16px',
-                    borderRadius:  10,
-                    background:    'none',
-                    border:        'none',
-                    fontFamily:    "'Geist Mono','Space Mono',monospace",
-                    fontSize:      12,
-                    letterSpacing: '.12em',
-                    textTransform: 'uppercase',
-                    color:         'var(--text2)',
-                    textAlign:     'left',
-                    transition:    'background .18s, color .18s',
-                  }}
-                  onMouseEnter={e => {
-                    const el = e.currentTarget as HTMLElement
-                    el.style.background = hoverBg
-                    el.style.color      = 'var(--text)'
-                  }}
-                  onMouseLeave={e => {
-                    const el = e.currentTarget as HTMLElement
-                    el.style.background = 'none'
-                    el.style.color      = 'var(--text2)'
-                  }}
-                >
-                  {l.label}
-                </motion.button>
-              ))}
-            </nav>
-
-            {/* Drawer footer — CTA + socials */}
-            <div style={{
-              padding:       '20px 16px',
-              borderTop:     `1px solid ${dividerColor}`,
-              display:       'flex',
-              flexDirection: 'column',
-              gap:           12,
-            }}>
-              <button
-                onClick={() => go('#contact')}
-                style={{
-                  width:        '100%',
-                  padding:      '13px 20px',
-                  borderRadius: 10,
-                  background:   dark ? '#fff' : '#000',
-                  border:       'none',
-                  fontFamily:   "'Inter',sans-serif",
-                  fontWeight:   700,
-                  fontSize:     14,
-                  color:        dark ? '#000' : '#fff',
-                  transition:   'opacity .2s',
-                }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.opacity = '.85' }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.opacity = '1'   }}
-              >Let's Connect</button>
-
-              {/* Social row */}
-              <div style={{ display: 'flex', gap: 8 }}>
-                {[
-                  { label: 'Behance',  href: 'https://behance.net/harshadparkar'     },
-                  { label: 'LinkedIn', href: 'https://linkedin.com/in/harshadparkar' },
-                  { label: 'Email',    href: 'mailto:parkarharshad11@gmail.com'       },
-                ].map(s => (
-                  <a key={s.label} href={s.href}
-                    target={s.href.startsWith('mailto') ? undefined : '_blank'}
-                    rel="noopener noreferrer"
-                    style={{
-                      flex:           1,
-                      padding:        '9px 8px',
-                      borderRadius:   8,
-                      border:         dark ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(0,0,0,0.08)',
-                      background:     dark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)',
-                      fontFamily:     "'Geist Mono','Space Mono',monospace",
-                      fontSize:       9,
-                      letterSpacing:  '.1em',
-                      textTransform:  'uppercase',
-                      color:          'var(--text3)',
-                      textDecoration: 'none',
-                      textAlign:      'center',
-                      transition:     'border-color .18s, color .18s',
-                    }}
-                    onMouseEnter={e => {
-                      const el = e.currentTarget as HTMLElement
-                      el.style.borderColor = dark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.2)'
-                      el.style.color       = 'var(--text2)'
-                    }}
-                    onMouseLeave={e => {
-                      const el = e.currentTarget as HTMLElement
-                      el.style.borderColor = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'
-                      el.style.color       = 'var(--text3)'
-                    }}
-                  >{s.label}</a>
-                ))}
-              </div>
-
-              <span style={{
-                fontFamily:    "'Geist Mono','Space Mono',monospace",
-                fontSize:      10,
-                color:         'var(--text3)',
-                letterSpacing: '.06em',
-                textAlign:     'center',
-              }}>© 2025 Harshad Parkar</span>
-            </div>
-
+                  textAlign: 'left',
+                  padding: '20px 0', borderBottom: `1px solid ${HAIR}`,
+                  fontFamily: FD, fontWeight: 700, fontSize: 'clamp(24px,7vw,32px)' as any,
+                  color: INK, letterSpacing: '-0.02em',
+                  background: 'none', border: 'none', cursor: 'pointer',
+                }}>
+                {l.label}
+              </motion.button>
+            ))}
+            <motion.button
+              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              onClick={() => go('#contact')}
+              style={{
+                marginTop: 32,
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                padding: '16px 24px', borderRadius: 100,
+                background: INK, color: '#fff', border: 'none',
+                fontFamily: FD, fontWeight: 600, fontSize: 14, cursor: 'pointer',
+              }}>
+              Let's connect <ArrowUpRight size={14} />
+            </motion.button>
           </motion.div>
         )}
       </AnimatePresence>

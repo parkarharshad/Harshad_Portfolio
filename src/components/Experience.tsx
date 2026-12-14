@@ -1,119 +1,240 @@
-import { Timeline } from "./ui/timeline"
+import { motion } from 'motion/react'
 
-function Tag({ children }: { children: string }) {
-  return (
-    <span style={{
-      fontFamily: "'Geist Mono','Space Mono',monospace",
-      fontSize: 9, letterSpacing: '.1em', textTransform: 'uppercase' as const,
-      color: '#6366f1', background: 'rgba(99,102,241,0.1)',
-      border: '1px solid rgba(99,102,241,0.2)',
-      borderRadius: 4, padding: '3px 8px',
-    }}>{children}</span>
-  )
+/* Editorial tokens */
+const BG = '#ffffff'
+const SURFACE = '#fafafa'
+const INK = '#0a0a0a'
+const BODY = '#404040'
+const MUTE = '#737373'
+const FAINT = '#a3a3a3'
+const HAIR = 'rgba(10,10,10,0.06)'
+const HAIR_2 = 'rgba(10,10,10,0.10)'
+const ACCENT = '#6366f1'
+const ACCENT_SOFT = '#eef2ff'
+
+const FD = "'Plus Jakarta Sans','Inter',sans-serif"
+const FB = "'Inter',sans-serif"
+const FM = "'Geist Mono','Space Mono',monospace"
+
+const ease = [0.22, 1, 0.36, 1]
+const fade = (delay = 0, y = 24) => ({
+  initial: { opacity: 0, y },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '-60px' },
+  transition: { duration: 0.7, delay, ease },
+})
+
+interface Role {
+  period: string
+  duration?: string
+  title: string
+  company: string
+  location: string
+  type: string
+  tags: string[]
+  bullets: string[]
+  current?: boolean
 }
 
-function Bullet({ text }: { text: string }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 10 }}>
-      <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#6366f1', flexShrink: 0, marginTop: 7 }} />
-      <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, fontWeight: 300, color: '#a1a1aa', lineHeight: 1.7 }}>{text}</span>
-    </div>
-  )
-}
-
-const data = [
+const ROLES: Role[] = [
   {
-    title: "Aug 2024\nPresent",
-    content: (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div>
-          <h4 style={{ fontFamily: "'Plus Jakarta Sans','Inter',sans-serif", fontWeight: 700, fontSize: 17, color: 'var(--text)', letterSpacing: '-0.01em', marginBottom: 4 }}>
-            Product Designer
-          </h4>
-          <p style={{ fontFamily: "'Geist Mono','Space Mono',monospace", fontSize: 10, color: '#52525b', letterSpacing: '.08em', marginBottom: 4 }}>
-            INODE RAMS BUILT ENV TECH PVT. LTD. (formerly iNODE Software Co.) · Pune, India
-          </p>
-          <p style={{ fontFamily: "'Geist Mono','Space Mono',monospace", fontSize: 9, color: '#3f3f46', letterSpacing: '.06em', marginBottom: 12 }}>
-            Full-time · On-site
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap' as const, gap: 6 }}>
-            <Tag>B2B SaaS</Tag><Tag>RAMS</Tag><Tag>Enterprise</Tag>
-          </div>
-        </div>
-        <div>
-          <Bullet text="Leading product design for RAMS — Rack Asset Management System used by enterprise warehouse clients." />
-          <Bullet text="Elevated to Product Designer, driving end-to-end design strategy across dashboards and workflows." />
-        </div>
-      </div>
-    ),
+    period: 'Aug 2024 — Present',
+    title: 'Product Designer',
+    company: 'iNODE RAMS Built Env Tech Pvt. Ltd.',
+    location: 'Pune, India',
+    type: 'Full-time · On-site',
+    tags: ['B2B SaaS', 'RAMS', 'Enterprise', 'Design System'],
+    bullets: [
+      'Leading product design for RAMS — Rack Asset Management System used by enterprise warehouse clients.',
+      'Driving end-to-end strategy across dashboards, inspection workflows, and the design system.',
+    ],
+    current: true,
   },
   {
-    title: "Oct 2021\nJul 2024",
-    content: (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div>
-          <h4 style={{ fontFamily: "'Plus Jakarta Sans','Inter',sans-serif", fontWeight: 700, fontSize: 17, color: 'var(--text)', letterSpacing: '-0.01em', marginBottom: 4 }}>
-            UI/UX Designer
-          </h4>
-          <p style={{ fontFamily: "'Geist Mono','Space Mono',monospace", fontSize: 10, color: '#52525b', letterSpacing: '.08em', marginBottom: 4 }}>
-            iNode Design (iNODE Software Co.) · Pune, India
-          </p>
-          <p style={{ fontFamily: "'Geist Mono','Space Mono',monospace", fontSize: 9, color: '#3f3f46', letterSpacing: '.06em', marginBottom: 12 }}>
-            Full-time · Hybrid · 2 yrs 10 mos
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap' as const, gap: 6 }}>
-            <Tag>IoT</Tag><Tag>Water Tech</Tag><Tag>AI</Tag><Tag>iNode WTP</Tag>
-          </div>
-        </div>
-        <div>
-          <Bullet text="Led UI/UX for iNODE WTP Design Tool — water treatment plant software adopted across Maharashtra, Karnataka, Kerala & MP." />
-          <Bullet text="Designed dashboards, data visualizations, and mobile-first components for complex engineering workflows." />
-        </div>
-      </div>
-    ),
+    period: 'Oct 2021 — Jul 2024',
+    duration: '2 yrs 10 mos',
+    title: 'UI/UX Designer',
+    company: 'iNode Design (iNODE Software Co.)',
+    location: 'Pune, India',
+    type: 'Full-time · Hybrid',
+    tags: ['IoT', 'Water Tech', 'AI', 'iNode WTP'],
+    bullets: [
+      'Led UI/UX for iNODE WTP — water treatment plant software adopted across Maharashtra, Karnataka, Kerala & MP.',
+      'Designed dashboards, data visualisations, and mobile-first components for complex engineering workflows.',
+    ],
   },
   {
-    title: "Dec 2018\nMay 2020",
-    content: (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div>
-          <h4 style={{ fontFamily: "'Plus Jakarta Sans','Inter',sans-serif", fontWeight: 700, fontSize: 17, color: 'var(--text)', letterSpacing: '-0.01em', marginBottom: 4 }}>
-            Server Support Specialist
-          </h4>
-          <p style={{ fontFamily: "'Geist Mono','Space Mono',monospace", fontSize: 10, color: '#52525b', letterSpacing: '.08em', marginBottom: 4 }}>
-            Wysetek System Pvt. Ltd. · BSNL Pune Office (IBM India Contract)
-          </p>
-          <p style={{ fontFamily: "'Geist Mono','Space Mono',monospace", fontSize: 9, color: '#3f3f46', letterSpacing: '.06em', marginBottom: 12 }}>
-            Full-time · On-site · 1 yr 6 mos
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap' as const, gap: 6 }}>
-            <Tag>Server Infrastructure</Tag><Tag>IBM</Tag><Tag>BSNL</Tag>
-          </div>
-        </div>
-        <div>
-          <Bullet text="Provided server support and troubleshooting for BSNL Pune under IBM India's third-party contract." />
-          <Bullet text="Monitored server performance, network configurations, and resolved hardware/software issues." />
-        </div>
-      </div>
-    ),
+    period: 'Dec 2018 — May 2020',
+    duration: '1 yr 6 mos',
+    title: 'Server Support Specialist',
+    company: 'Wysetek System Pvt. Ltd. (IBM India contract)',
+    location: 'BSNL Pune Office',
+    type: 'Full-time · On-site',
+    tags: ['Server Infrastructure', 'IBM', 'BSNL'],
+    bullets: [
+      'Provided server support and troubleshooting for BSNL Pune under IBM India\'s third-party contract.',
+      'Monitored server performance, network configurations, and resolved hardware/software issues.',
+    ],
   },
 ]
 
 export function Experience() {
   return (
-    <section id="experience" style={{ background: 'var(--bg)', paddingTop: 96, paddingBottom: 96 }}>
-      <div className="page-container">
+    <section id="experience" style={{
+      padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: SURFACE,
+    }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        {/* Eyebrow */}
+        <motion.div {...fade()} style={{
+          fontFamily: FM, fontSize: 11, letterSpacing: '.26em',
+          textTransform: 'uppercase', color: ACCENT, marginBottom: 24,
+          display: 'flex', alignItems: 'center', gap: 12,
+        }}>
+          <motion.span
+            initial={{ width: 0 }} whileInView={{ width: 24 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.7, delay: 0.1, ease }}
+            style={{ display: 'inline-block', height: 1, background: ACCENT }}
+          />
+          Career
+        </motion.div>
 
-        {/* Heading */}
-        <div style={{ marginBottom: 16 }}>
-          <p style={{ fontFamily: "'Geist Mono','Space Mono',monospace", fontSize: 10, letterSpacing: '.25em', color: '#52525b', textTransform: 'uppercase', marginBottom: 16 }}>── Experience</p>
-          <h2 style={{ fontFamily: "'Plus Jakarta Sans','Inter',sans-serif", fontWeight: 800, fontSize: 'clamp(28px,4vw,48px)', letterSpacing: '-0.03em', color: 'var(--text)', lineHeight: 1.1 }}>
-            Career <span style={{ color: '#a1a1aa' }}>journey.</span>
-          </h2>
+        <div style={{ overflow: 'hidden', marginBottom: 24 }}>
+          <motion.h2
+            initial={{ y: '105%' }} whileInView={{ y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 1, ease }}
+            style={{
+              fontFamily: FD, fontWeight: 700,
+              fontSize: 'clamp(30px,4vw,52px)', color: INK,
+              letterSpacing: '-0.035em', lineHeight: 1.05, margin: 0,
+              maxWidth: 900,
+            }}>
+            The <span style={{ color: ACCENT }}>journey so far</span>.
+          </motion.h2>
         </div>
 
-        <Timeline data={data} />
+        <motion.p {...fade(0.1)} style={{
+          fontFamily: FB, fontSize: 'clamp(15px,1.2vw,17px)',
+          color: BODY, lineHeight: 1.7, fontWeight: 300,
+          maxWidth: 660, marginTop: 20, marginBottom: 0,
+        }}>
+          From server racks to design systems — the path from infrastructure to interfaces.
+        </motion.p>
+
+        {/* Timeline */}
+        <div style={{ marginTop: 72, position: 'relative' }}>
+          {ROLES.map((role, i) => (
+            <motion.div
+              key={role.period}
+              {...fade(i * 0.08)}
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'minmax(180px,220px) 1fr',
+                gap: 'clamp(24px,3vw,56px)',
+                paddingTop: 32, paddingBottom: 32,
+                borderTop: i === 0 ? `1px solid ${HAIR_2}` : 'none',
+                borderBottom: `1px solid ${HAIR}`,
+              }}
+              className="r-role-row"
+            >
+              {/* LEFT — period column */}
+              <div>
+                <div style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 8,
+                  fontFamily: FM, fontSize: 10, letterSpacing: '.22em',
+                  textTransform: 'uppercase', color: role.current ? ACCENT : MUTE,
+                  fontWeight: 700, marginBottom: 10,
+                }}>
+                  {role.current && (
+                    <motion.span
+                      animate={{ scale: [1, 1.4, 1], opacity: [1, 0.6, 1] }}
+                      transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+                      style={{ width: 6, height: 6, borderRadius: '50%', background: ACCENT }}
+                    />
+                  )}
+                  {role.current ? 'Current' : 'Past role'}
+                </div>
+                <div style={{
+                  fontFamily: FD, fontWeight: 700, fontSize: 16,
+                  color: INK, letterSpacing: '-0.01em', lineHeight: 1.3,
+                }}>
+                  {role.period}
+                </div>
+                {role.duration && (
+                  <div style={{
+                    fontFamily: FM, fontSize: 10, letterSpacing: '.18em',
+                    textTransform: 'uppercase', color: FAINT, marginTop: 4,
+                  }}>
+                    {role.duration}
+                  </div>
+                )}
+              </div>
+
+              {/* RIGHT — role detail */}
+              <div>
+                <h3 style={{
+                  fontFamily: FD, fontWeight: 700,
+                  fontSize: 'clamp(20px,2vw,26px)', color: INK,
+                  letterSpacing: '-0.025em', lineHeight: 1.2,
+                  margin: 0, marginBottom: 8,
+                }}>
+                  {role.title}
+                </h3>
+                <div style={{
+                  fontFamily: FB, fontSize: 14, color: BODY, fontWeight: 500,
+                  marginBottom: 4,
+                }}>
+                  {role.company}
+                </div>
+                <div style={{
+                  fontFamily: FM, fontSize: 10, letterSpacing: '.18em',
+                  textTransform: 'uppercase', color: MUTE, marginBottom: 20,
+                }}>
+                  {role.location} · {role.type}
+                </div>
+
+                {/* Tags */}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 20 }}>
+                  {role.tags.map(t => (
+                    <span key={t} style={{
+                      fontFamily: FM, fontSize: 9, letterSpacing: '.18em',
+                      textTransform: 'uppercase', color: ACCENT, fontWeight: 700,
+                      padding: '4px 10px', borderRadius: 100,
+                      background: ACCENT_SOFT,
+                    }}>
+                      {t}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Bullets */}
+                <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {role.bullets.map((b, j) => (
+                    <li key={j} style={{
+                      display: 'flex', alignItems: 'flex-start', gap: 12,
+                      fontFamily: FB, fontSize: 'clamp(13px,1.05vw,15px)',
+                      color: BODY, lineHeight: 1.7, fontWeight: 300,
+                    }}>
+                      <span style={{
+                        width: 16, height: 1, background: HAIR_2,
+                        flexShrink: 0, marginTop: 10,
+                      }} />
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
+
+      <style>{`
+        @media (max-width: 768px) {
+          .r-role-row { grid-template-columns: 1fr !important; gap: 16px !important; }
+        }
+      `}</style>
     </section>
   )
 }

@@ -1,4 +1,5 @@
-import { ReactNode } from "react";
+import { ReactNode, useRef } from "react";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { GlowingEffect } from "./glowing-effect";
 
 export const BentoGrid = ({ children, style }: { children?: ReactNode; style?: React.CSSProperties }) => (
@@ -17,6 +18,29 @@ export const BentoGridItem = ({
   onClick?: () => void;
   colSpan?: number;
 }) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const springCfg = { stiffness: 180, damping: 18, mass: 0.4 };
+  const rotX = useSpring(useTransform(my, [-0.5, 0.5], [6, -6]), springCfg);
+  const rotY = useSpring(useTransform(mx, [-0.5, 0.5], [-6, 6]), springCfg);
+  const lightX = useTransform(mx, [-0.5, 0.5], ['0%', '100%']);
+  const lightY = useTransform(my, [-0.5, 0.5], ['0%', '100%']);
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    mx.set((e.clientX - r.left) / r.width - 0.5);
+    my.set((e.clientY - r.top) / r.height - 0.5);
+  };
+
+  const reset = () => {
+    mx.set(0);
+    my.set(0);
+  };
+
   return (
     <div
       data-col={colSpan}
@@ -25,12 +49,26 @@ export const BentoGridItem = ({
         position: 'relative',
         borderRadius: 16,
         padding: 2,
+        perspective: 1200,
       }}
     >
       <GlowingEffect borderWidth={2} spread={80} proximity={100} color="rgba(99,102,241,1)" />
 
-      <div
+      <motion.div
+        ref={cardRef}
         onClick={onClick}
+        onMouseMove={handleMove}
+        onMouseLeave={e => {
+          const el = e.currentTarget as HTMLElement;
+          el.style.borderColor = 'var(--border)';
+          el.style.background = 'var(--bg1)';
+          reset();
+        }}
+        onMouseEnter={e => {
+          const el = e.currentTarget as HTMLElement;
+          el.style.borderColor = 'var(--border2)';
+          el.style.background = 'var(--bg2)';
+        }}
         style={{
           position: 'relative',
           display: 'flex',
@@ -42,21 +80,31 @@ export const BentoGridItem = ({
           height: '100%',
           transition: 'border-color 0.3s, background 0.3s',
           zIndex: 2,
-        }}
-        onMouseEnter={e => {
-          const el = e.currentTarget as HTMLElement;
-          el.style.borderColor = 'var(--border2)';
-          el.style.background = 'var(--bg2)';
-        }}
-        onMouseLeave={e => {
-          const el = e.currentTarget as HTMLElement;
-          el.style.borderColor = 'var(--border)';
-          el.style.background = 'var(--bg1)';
+          rotateX: rotX,
+          rotateY: rotY,
+          transformStyle: 'preserve-3d',
+          willChange: 'transform',
         }}
       >
-        {header && <div style={{ width: '100%' }}>{header}</div>}
+        {/* Cursor-tracking sheen */}
+        <motion.div
+          aria-hidden
+          style={{
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            background: useTransform(
+              [lightX, lightY],
+              ([x, y]) => `radial-gradient(420px circle at ${x} ${y}, rgba(99,102,241,0.10), transparent 60%)`
+            ),
+            mixBlendMode: 'screen',
+            zIndex: 3,
+          }}
+        />
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '20px 24px', flex: 1 }}>
+        {header && <div style={{ width: '100%', transform: 'translateZ(24px)' }}>{header}</div>}
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '20px 24px', flex: 1, transform: 'translateZ(30px)' }}>
           {icon && <div>{icon}</div>}
           {title && (
             <div style={{ fontFamily: "'Plus Jakarta Sans','Inter',sans-serif", fontWeight: 700, fontSize: 18, color: 'var(--text)', letterSpacing: '-0.01em', lineHeight: 1.3 }}>
@@ -69,7 +117,7 @@ export const BentoGridItem = ({
             </div>
           )}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

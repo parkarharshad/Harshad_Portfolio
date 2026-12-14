@@ -172,6 +172,20 @@ code, kbd, pre, .mono { font-family: var(--font-mono); }
   width: 100%;
 }
 
+/* UX laws grid — 3 cols → 2 → 1 */
+.ux-laws-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  width: 100%;
+}
+@media (max-width: 900px) {
+  .ux-laws-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .ux-laws-grid { grid-template-columns: 1fr; }
+}
+
 /* Contact grid */
 .contact-grid {
   display: grid;
