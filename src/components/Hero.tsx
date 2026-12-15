@@ -421,17 +421,16 @@ export function Hero() {
                 </svg>
               </div>
               {/* Claude */}
-              <div title="Claude" style={{ width: 28, height: 28, borderRadius: 7, overflow: 'hidden', border: `1px solid ${HAIR_2}`, flexShrink: 0, background: '#CC785C', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <svg width="18" height="18" viewBox="0 0 46 46" fill="none">
-                  <path d="M31.08 11.02L23.31 33.5l-2.08-6.17-6.23 2.08 7.77-22.47 2.08 6.17 6.23-2.09z" fill="white"/>
-                  <path d="M15.02 14.92l7.77 22.47-6.23-2.08-2.08 6.17L6.71 19l6.23 2.08 2.08-6.16z" fill="white" opacity="0.6"/>
+              <div title="Claude" style={{ width: 28, height: 28, borderRadius: 7, overflow: 'hidden', border: `1px solid ${HAIR_2}`, flexShrink: 0, background: '#D97757', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2v20M2 12h20M5.636 5.636l12.728 12.728M18.364 5.636L5.636 18.364" stroke="white" strokeWidth="2.2" strokeLinecap="round"/>
                 </svg>
               </div>
               {/* Cursor */}
-              <div title="Cursor" style={{ width: 28, height: 28, borderRadius: 7, overflow: 'hidden', border: `1px solid ${HAIR_2}`, flexShrink: 0, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                  <path d="M5 3l14 9-8 1-4 7L5 3z" fill="white"/>
-                  <path d="M13 13l5 5" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+              <div title="Cursor" style={{ width: 28, height: 28, borderRadius: 7, overflow: 'hidden', border: `1px solid ${HAIR_2}`, flexShrink: 0, background: '#151515', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2L2 22l10-5 10 5L12 2z" fill="white"/>
+                  <path d="M12 2v20" stroke="#151515" strokeWidth="1.5"/>
                 </svg>
               </div>
               {/* Lovable */}
