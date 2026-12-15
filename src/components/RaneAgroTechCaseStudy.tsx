@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react'
-import { motion, useInView, useScroll, useTransform, useSpring, useMotionValue, animate, AnimatePresence } from 'motion/react'
+import { motion, useInView, useScroll, useTransform, useSpring, useMotionValue, useMotionValueEvent, animate, AnimatePresence } from 'motion/react'
 import { ArrowLeft, ArrowRight, ArrowDown, ArrowUpRight, Plus, Minus, Check, X } from 'lucide-react'
 
 /* ───── TOKENS ──────────────────────────────────────────────── */
@@ -133,13 +133,229 @@ function ScrollProgress() {
 }
 
 const SECTION_LABELS = [
-  '01 / Hero', '02 / Snapshot', '03 / Challenge', '04 / Research',
-  '05 / Competitive Analysis', '06 / User Personas', '07 / Customer Journey',
-  '08 / Card Sorting', '09 / Information Architecture',
-  '10 / Principles', '11 / Solution', '12 / Workflow',
-  '13 / Impact', '14 / Before & After', '15 / Decisions', '16 / Reflection',
-  '17 / Next',
+  '01 / Hero', '02 / Modules', '03 / Snapshot', '04 / Challenge', '05 / Research',
+  '06 / Competitive Analysis', '07 / User Personas', '08 / Customer Journey',
+  '09 / Card Sorting', '10 / Information Architecture',
+  '11 / Principles', '12 / Solution', '13 / Workflow',
+  '14 / Impact', '15 / Before & After', '16 / Decisions', '17 / Reflection',
+  '18 / Next',
 ]
+
+/* ───── RANE MODULE SHOWCASE ─────────────────────────────────── */
+const RANE_MODULES = [
+  { num: '01', title: 'Home',                  surface: 'Mobile · Farmer', b: 'Vehicle-first entry. The home screen leads with tractor make and model — not categories. OEM-verified badges front and centre before the first scroll.',               label: 'Entry point',      img: '/Rane-module-01-Home.png'         },
+  { num: '02', title: 'Products',              surface: 'Mobile · Farmer', b: 'Parts filtered by compatibility. Only showing what fits your machine, with availability, pricing, and OEM stamp on every card.',                                          label: 'Parts catalogue',  img: '/Rane-module-02-Products.png'     },
+  { num: '03', title: 'Product Detail',        surface: 'Mobile · Farmer', b: 'Full part provenance — OEM source, compatible models, MRP benchmark, and a QR scan to verify authenticity before buying.',                                               label: 'Part provenance',  img: '/Rane-module-03-ProductDetail.png'},
+  { num: '04', title: 'Compatibility Checker', surface: 'Mobile · Farmer', b: 'Enter tractor model and year. Instant compatibility result — fits or doesn\'t. No guesswork, no returns for wrong fitment.',                                              label: 'Fitment engine',   img: '/Rane-module-04-Checker.png'      },
+  { num: '05', title: 'Brands',                surface: 'Mobile · Farmer', b: 'Browse by OEM brand — Mahindra, TAFE, John Deere. Trust built through brand recognition before diving into the parts catalogue.',                                         label: 'Brand trust',      img: '/Rane-module-05-Brands.png'       },
+  { num: '06', title: 'Cart',                  surface: 'Mobile · Farmer', b: 'Fitment-verified cart. Each item shows its compatible tractor model. Reserve at the nearest dealer before travelling to collect.',                                         label: 'Verified order',   img: '/Rane-module-06-Cart.png'         },
+  { num: '07', title: 'Track Order',           surface: 'Mobile · Farmer', b: 'Real-time order tracking with dealer contact. QR code for authenticity scan on delivery. Full service record kept for the farmer.',                                        label: 'Order + receipt',  img: '/Rane-module-07-Track.png'        },
+]
+
+const RANE_CARD_COLORS = ['#4ade80','#facc15','#60a5fa','#fb923c','#c084fc','#34d399','#f87171']
+const RANE_CARD_W = 780
+const RANE_CARD_H = 580
+const RANE_GAP    = 32
+
+function RaneModuleCard({ index, active, m, spec }: {
+  index: number; active: number
+  m: typeof RANE_MODULES[number]
+  spec: { w: number; h: number; bg: string }
+}) {
+  const isActive = index === active
+  const distance = Math.abs(index - active)
+  const opacity  = distance === 0 ? 1 : distance === 1 ? 0.78 : 0.5
+
+  return (
+    <motion.div
+      animate={{ y: isActive ? -16 : 0, opacity }}
+      transition={{ duration: 0.7, ease }}
+      whileHover={{ y: isActive ? -22 : -6 }}
+      style={{
+        flexShrink: 0, width: spec.w, height: spec.h,
+        borderRadius: 22, background: spec.bg, overflow: 'hidden',
+        boxShadow: isActive
+          ? '0 36px 90px rgba(10,10,10,0.18), 0 12px 28px rgba(10,10,10,0.06)'
+          : '0 12px 32px rgba(10,10,10,0.06)',
+        display: 'flex', flexDirection: 'column', position: 'relative',
+        cursor: 'default',
+      }}>
+
+      {/* overlays — exact RAMS */}
+      <div aria-hidden style={{ position:'absolute',inset:0,pointerEvents:'none',background:'radial-gradient(circle at 18% 12%,rgba(255,255,255,0.45) 0%,transparent 55%)',zIndex:0 }} />
+      <div aria-hidden style={{ position:'absolute',inset:0,pointerEvents:'none',backgroundImage:'radial-gradient(rgba(10,10,10,0.08) 1px,transparent 1px)',backgroundSize:'18px 18px',opacity:0.55,zIndex:0 }} />
+      <div aria-hidden style={{ position:'absolute',inset:0,pointerEvents:'none',background:'radial-gradient(circle at 92% 96%,rgba(10,10,10,0.10) 0%,transparent 50%)',zIndex:0 }} />
+      {/* ghost number watermark */}
+      <div aria-hidden style={{ position:'absolute',right:-40,bottom:-80,fontFamily:FD,fontWeight:800,fontSize:380,color:'rgba(10,10,10,0.06)',letterSpacing:'-0.06em',lineHeight:0.85,pointerEvents:'none',zIndex:0 }}>{m.num}</div>
+
+      {/* TOP — number + surface + title + arrow */}
+      <div style={{ padding:'24px 28px 16px', display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:16, position:'relative', zIndex:1 }}>
+        <div style={{ flex:1, minWidth:0 }}>
+          <div style={{ display:'flex', alignItems:'baseline', gap:14, marginBottom:6 }}>
+            <div style={{ fontFamily:FD, fontWeight:800, fontSize:isActive?48:42, color:INK, letterSpacing:'-0.04em', lineHeight:0.85, transition:'font-size 0.4s ease' }}>{m.num}</div>
+            <div style={{ fontFamily:FM, fontSize:10, letterSpacing:'.22em', textTransform:'uppercase', color:'rgba(10,10,10,0.65)', fontWeight:600 }}>{m.surface}</div>
+          </div>
+          <div style={{ fontFamily:FD, fontWeight:700, fontSize:22, color:INK, letterSpacing:'-0.025em', lineHeight:1.15 }}>{m.title}</div>
+        </div>
+        <motion.div
+          animate={{ rotate: isActive ? -45 : 0, scale: isActive ? 1.15 : 1 }}
+          transition={{ duration:0.6, ease }}
+          style={{ width:44,height:44,borderRadius:'50%',flexShrink:0,background:isActive?INK:'rgba(255,255,255,0.65)',color:isActive?'#fff':INK,display:'flex',alignItems:'center',justifyContent:'center',backdropFilter:'blur(8px)',boxShadow:isActive?'0 6px 16px rgba(10,10,10,0.15)':'none' }}>
+          <ArrowRight size={18} />
+        </motion.div>
+      </div>
+
+      {/* MIDDLE — screenshot in white card, flex: 1 to fill */}
+      <div style={{ flex:1, padding:'0 22px', display:'flex', alignItems:'stretch', minHeight:0, position:'relative', zIndex:1 }}>
+        <div style={{ flex:1, borderRadius:14, background:SURFACE_2, border:`1px solid ${HAIR}`, overflow:'hidden', boxShadow:isActive?'0 14px 36px rgba(10,10,10,0.10)':'0 6px 18px rgba(10,10,10,0.04)', transition:'box-shadow 0.5s', display:'flex', alignItems:'center', justifyContent:'center', padding:8 }}>
+          <img src={m.img} alt={m.title} loading="eager" draggable={false}
+            style={{ width:'auto', height:'100%', maxWidth:'100%', objectFit:'contain', display:'block', borderRadius:8 }} />
+        </div>
+      </div>
+
+      {/* BOTTOM — label badge */}
+      <div style={{ padding:'14px 22px 22px', position:'relative', zIndex:1 }}>
+        <div style={{ display:'inline-flex', alignItems:'center', gap:8, padding:'5px 11px', background:'rgba(255,255,255,0.7)', borderRadius:100, fontFamily:FM, fontSize:9, letterSpacing:'.2em', textTransform:'uppercase', color:INK_2, fontWeight:600, backdropFilter:'blur(6px)' }}>
+          {m.label}
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
+function RaneModuleShowcase() {
+  const sectionRef = useRef<HTMLElement>(null)
+  const [active,  setActive]  = useState(0)
+  const [isWide,  setIsWide]  = useState(false)
+  const [cardH,   setCardH]   = useState(RANE_CARD_H)
+
+  useEffect(() => {
+    const update = () => {
+      setIsWide(window.innerWidth > 1024)
+      setCardH(Math.min(RANE_CARD_H, window.innerHeight - 280))
+    }
+    update()
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [])
+
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] })
+
+  useMotionValueEvent(scrollYProgress, 'change', v => {
+    const idx = Math.min(Math.floor(v * RANE_MODULES.length), RANE_MODULES.length - 1)
+    if (idx !== active) setActive(Math.max(0, idx))
+  })
+
+  const translateRange = (RANE_CARD_W + RANE_GAP) * (RANE_MODULES.length - 1) - 120
+  const x        = useTransform(scrollYProgress, [0, 1], [0, -Math.max(0, translateRange)])
+  const xSpring  = useSpring(x, { stiffness: 80, damping: 22, mass: 0.4 })
+  const progressW = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
+
+  const goTo = (idx: number) => {
+    const sec = sectionRef.current; if (!sec) return
+    const scrollStart    = window.scrollY + sec.getBoundingClientRect().top
+    const stickyDuration = sec.offsetHeight - window.innerHeight
+    window.scrollTo({ top: scrollStart + ((idx + 0.5) / RANE_MODULES.length) * stickyDuration, behavior: 'smooth' })
+  }
+
+  if (!isWide) {
+    return (
+      <section data-rail="02" style={{ padding: 'clamp(80px,10vw,140px) 32px', background: SURFACE }}>
+        <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
+          <Eyebrow>02 / Modules</Eyebrow>
+          <H2>Seven screens. <span style={{ color: ACCENT }}>One farmer app.</span></H2>
+          <div style={{ marginTop: 48, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16 }}>
+            {RANE_MODULES.map((m, i) => (
+              <motion.div key={m.num} {...fade(i * 0.04)} style={{ borderRadius: 20, overflow: 'hidden', background: RANE_CARD_COLORS[i], boxShadow: '0 12px 32px rgba(10,10,10,0.06)' }}>
+                <img src={m.img} alt={m.title} style={{ width: '100%', height: 200, objectFit: 'cover', objectPosition: 'left top', display: 'block' }} />
+                <div style={{ padding: '12px 16px' }}>
+                  <div style={{ fontFamily: FD, fontWeight: 700, fontSize: 15, color: INK }}>{m.title}</div>
+                  <div style={{ fontFamily: FM, fontSize: 9.5, letterSpacing: '.2em', textTransform: 'uppercase', color: MUTE, marginTop: 2 }}>{m.surface}</div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  return (
+    <section ref={sectionRef} data-rail="02" style={{ height: `${RANE_MODULES.length * 90}vh`, position: 'relative', background: SURFACE }}>
+      <div style={{ position: 'sticky', top: 64, height: 'calc(100vh - 64px)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+
+        {/* faint grid bg */}
+        <div aria-hidden style={{ position:'absolute',inset:0,opacity:0.35,pointerEvents:'none',
+          backgroundImage:`linear-gradient(${HAIR} 1px,transparent 1px),linear-gradient(90deg,${HAIR} 1px,transparent 1px)`,
+          backgroundSize:'60px 60px',
+          maskImage:'radial-gradient(ellipse at center,black 0%,transparent 80%)' }} />
+
+        {/* header */}
+        <div style={{ maxWidth:1400, margin:'0 auto', width:'100%',
+          padding:'24px clamp(32px,4vw,56px) 12px',
+          display:'flex', alignItems:'center', justifyContent:'space-between', gap:'clamp(24px,4vw,60px)',
+          position:'relative', zIndex:3, flexShrink:0 }}>
+          <div style={{ overflow:'hidden' }}>
+            <motion.h2
+              initial={{ y:'105%' }} whileInView={{ y:0 }} viewport={{ once:true, margin:'-60px' }}
+              transition={{ duration:1, ease }}
+              style={{ fontFamily:FD, fontWeight:700, fontSize:'clamp(28px,3.4vw,42px)', color:INK, letterSpacing:'-0.035em', lineHeight:1.0, margin:0 }}>
+              Seven screens. <span style={{ color:ACCENT }}>One farmer app.</span>
+            </motion.h2>
+          </div>
+          <motion.div {...fade(0.1)} style={{ fontFamily:FM, fontSize:10, letterSpacing:'.22em', textTransform:'uppercase', color:MUTE, flexShrink:0 }}>
+            02 / Modules
+          </motion.div>
+        </div>
+
+        {/* cards */}
+        <div style={{ flex:1, minHeight:0, position:'relative', overflow:'hidden', display:'flex', alignItems:'center', zIndex:2 }}>
+          <motion.div style={{ x:xSpring, display:'flex', gap:RANE_GAP, paddingLeft:40, paddingRight:160, alignItems:'center' }}>
+            {RANE_MODULES.map((m, i) => (
+              <RaneModuleCard key={m.num} index={i} active={active} m={m} spec={{ w: RANE_CARD_W, h: cardH, bg: RANE_CARD_COLORS[i] }} />
+            ))}
+          </motion.div>
+        </div>
+
+        {/* footer — progress + nav */}
+        <div style={{ maxWidth:1400, margin:'0 auto', width:'100%',
+          padding:'8px clamp(32px,4vw,56px) 16px',
+          position:'relative', zIndex:3, flexShrink:0,
+          display:'flex', alignItems:'center', justifyContent:'space-between', gap:24 }}>
+          <h3 style={{ fontFamily:FD, fontWeight:800, fontSize:'clamp(18px,1.8vw,24px)',
+            color:INK, letterSpacing:'-0.03em', lineHeight:1.1, margin:0, whiteSpace:'nowrap' }}>
+            Built for the <span style={{ color:ACCENT }}>field.</span>
+          </h3>
+          <div style={{ display:'flex', flexDirection:'column', alignItems:'flex-end', gap:10 }}>
+            <div style={{ display:'flex', alignItems:'center', gap:10,
+              fontFamily:FM, fontSize:10, letterSpacing:'.2em', color:MUTE, minWidth:160 }}>
+              <span style={{ color:INK, fontWeight:700 }}>0{active+1}</span>
+              <div style={{ flex:1, height:1, background:HAIR_2, position:'relative', overflow:'hidden' }}>
+                <motion.div style={{ position:'absolute', inset:0, background:ACCENT, width:progressW }} />
+              </div>
+              <span>/ 0{RANE_MODULES.length}</span>
+            </div>
+            <div style={{ display:'flex', gap:6 }}>
+              <button onClick={() => goTo(Math.max(0,active-1))} disabled={active===0}
+                style={{ width:32, height:32, borderRadius:'50%', background:BG, border:`1px solid ${HAIR_2}`,
+                  display:'flex', alignItems:'center', justifyContent:'center',
+                  cursor: active===0?'not-allowed':'pointer', opacity:active===0?0.35:1, color:INK }}>
+                <ArrowLeft size={12} />
+              </button>
+              <button onClick={() => goTo(Math.min(RANE_MODULES.length-1,active+1))} disabled={active===RANE_MODULES.length-1}
+                style={{ width:32, height:32, borderRadius:'50%', background:INK, border:'none', color:'#fff',
+                  display:'flex', alignItems:'center', justifyContent:'center',
+                  cursor:active===RANE_MODULES.length-1?'not-allowed':'pointer',
+                  opacity:active===RANE_MODULES.length-1?0.35:1 }}>
+                <ArrowRight size={12} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
 
 function SectionRail() {
   const [active, setActive] = useState(0)
@@ -227,9 +443,9 @@ const CHALLENGE_ITEMS = [
 function ChallengeAccordion() {
   const [open, setOpen] = useState(0)
   return (
-    <section data-rail="03" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: SURFACE }}>
+    <section data-rail="04" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: SURFACE }}>
       <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
-        <Eyebrow>03 / The Challenge</Eyebrow>
+        <Eyebrow>04 / The Challenge</Eyebrow>
         <div style={{ overflow: 'hidden', marginBottom: 8 }}>
           <motion.h2
             initial={{ y: '105%' }} whileInView={{ y: 0 }} viewport={{ once: true, margin: '-60px' }}
@@ -390,10 +606,12 @@ export function RaneAgroTechCaseStudy({ onBack }: { onBack: () => void }) {
 
       <MarqueeStrip />
 
-      {/* 02 · SNAPSHOT */}
-      <section data-rail="02" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)' }}>
+      <RaneModuleShowcase />
+
+      {/* 03 · SNAPSHOT */}
+      <section data-rail="03" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)' }}>
         <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
-          <Eyebrow>02 / Snapshot</Eyebrow>
+          <Eyebrow>03 / Snapshot</Eyebrow>
           <H2>The project in <span style={{ color: ACCENT }}>four lines.</span></H2>
           <div style={{ marginTop: 64, display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 16 }} className="r-snapshot">
             {[
@@ -420,10 +638,10 @@ export function RaneAgroTechCaseStudy({ onBack }: { onBack: () => void }) {
       {/* 03 · CHALLENGE */}
       <ChallengeAccordion />
 
-      {/* 04 · RESEARCH */}
-      <section data-rail="04" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)' }}>
+      {/* 05 · RESEARCH */}
+      <section data-rail="05" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)' }}>
         <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
-          <Eyebrow>04 / Research</Eyebrow>
+          <Eyebrow>05 / Research</Eyebrow>
           <H2>What we found in <span style={{ color: ACCENT }}>24 field interviews.</span></H2>
           <Lede>We spent time embedded with farmers, mechanics, and dealers across three states — observing how parts were sourced, fitted, and paid for in the field, without any digital tools.</Lede>
 
@@ -458,10 +676,10 @@ export function RaneAgroTechCaseStudy({ onBack }: { onBack: () => void }) {
         </div>
       </section>
 
-      {/* 05 · COMPETITIVE ANALYSIS */}
-      <section data-rail="05" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: SURFACE }}>
+      {/* 06 · COMPETITIVE ANALYSIS */}
+      <section data-rail="06" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: SURFACE }}>
         <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
-          <Eyebrow>05 / Competitive Analysis</Eyebrow>
+          <Eyebrow>06 / Competitive Analysis</Eyebrow>
           <H2>How Rane stacks up against <span style={{ color: ACCENT }}>existing agri-parts platforms.</span></H2>
           <Lede>Benchmark across 7 capabilities. No existing platform owned both fitment intelligence and counterfeit protection — the gap Rane was designed to fill.</Lede>
 
@@ -506,10 +724,10 @@ export function RaneAgroTechCaseStudy({ onBack }: { onBack: () => void }) {
         </div>
       </section>
 
-      {/* 06 · USER PERSONAS */}
-      <section data-rail="06" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)' }}>
+      {/* 07 · USER PERSONAS */}
+      <section data-rail="07" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)' }}>
         <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
-          <Eyebrow>06 / User Personas</Eyebrow>
+          <Eyebrow>07 / User Personas</Eyebrow>
           <H2>Three roles. <span style={{ color: ACCENT }}>One ecosystem.</span></H2>
           <Lede>All three archetypes were shadowed on-site — not imagined from a brief. Every design decision flows from their constraints, trust models, and connectivity realities.</Lede>
 
@@ -602,10 +820,10 @@ export function RaneAgroTechCaseStudy({ onBack }: { onBack: () => void }) {
         </div>
       </section>
 
-      {/* 07 · CUSTOMER JOURNEY */}
-      <section data-rail="07" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: SURFACE }}>
+      {/* 08 · CUSTOMER JOURNEY */}
+      <section data-rail="08" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: SURFACE }}>
         <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
-          <Eyebrow>07 / Customer Journey</Eyebrow>
+          <Eyebrow>08 / Customer Journey</Eyebrow>
           <H2>From <span style={{ color: ACCENT }}>breakdown</span> to repaired — across all three roles.</H2>
           <Lede>Mapped from the moment a farmer discovers a broken component through to a mechanic completing the repair — capturing touchpoints, pain points, and emotional moments across the ecosystem.</Lede>
           <motion.div {...fade(0.1)} style={{ marginTop: 48, borderRadius: 20, overflow: 'hidden', border: `1px solid ${HAIR_2}`, boxShadow: '0 12px 32px rgba(10,10,10,0.05)' }}>
@@ -614,10 +832,10 @@ export function RaneAgroTechCaseStudy({ onBack }: { onBack: () => void }) {
         </div>
       </section>
 
-      {/* 08 · CARD SORTING */}
-      <section data-rail="08" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)' }}>
+      {/* 09 · CARD SORTING */}
+      <section data-rail="09" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)' }}>
         <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
-          <Eyebrow>08 / Card Sorting</Eyebrow>
+          <Eyebrow>09 / Card Sorting</Eyebrow>
           <H2>Every feature on <span style={{ color: ACCENT }}>one wall.</span></H2>
           <Lede>Open card sorting with 14 farmers and mechanics, and a separate session with 10 dealers. The divergence in mental models was the key design input for our dual-navigation architecture.</Lede>
           <div style={{ marginTop: 48, display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 20 }} className="r-rane-card-boards">
@@ -637,10 +855,10 @@ export function RaneAgroTechCaseStudy({ onBack }: { onBack: () => void }) {
         </div>
       </section>
 
-      {/* 09 · INFORMATION ARCHITECTURE */}
-      <section data-rail="09" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: SURFACE }}>
+      {/* 10 · INFORMATION ARCHITECTURE */}
+      <section data-rail="10" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: SURFACE }}>
         <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
-          <Eyebrow>09 / Information Architecture</Eyebrow>
+          <Eyebrow>10 / Information Architecture</Eyebrow>
           <H2>Three portals. <span style={{ color: ACCENT }}>One coherent product.</span></H2>
           <Lede>The IA separates the farmer app, dealer web portal, and mechanic module into distinct navigation trees — while sharing a common parts catalogue and fitment engine underneath.</Lede>
           <motion.div {...fade(0.1)} style={{ marginTop: 48, borderRadius: 20, overflow: 'hidden', border: `1px solid ${HAIR_2}`, boxShadow: '0 12px 32px rgba(10,10,10,0.05)' }}>
@@ -649,10 +867,10 @@ export function RaneAgroTechCaseStudy({ onBack }: { onBack: () => void }) {
         </div>
       </section>
 
-      {/* 10 · DESIGN PRINCIPLES */}
-      <section data-rail="10" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)' }}>
+      {/* 11 · DESIGN PRINCIPLES */}
+      <section data-rail="11" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)' }}>
         <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
-          <Eyebrow>10 / Principles</Eyebrow>
+          <Eyebrow>11 / Principles</Eyebrow>
           <H2>Six rules that <span style={{ color: ACCENT }}>shaped every screen.</span></H2>
           <div style={{ marginTop: 56, display: 'flex', flexDirection: 'column', gap: 0 }}>
             {[
@@ -673,10 +891,10 @@ export function RaneAgroTechCaseStudy({ onBack }: { onBack: () => void }) {
         </div>
       </section>
 
-      {/* 11 · SOLUTION OVERVIEW */}
-      <section data-rail="11" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: SURFACE }}>
+      {/* 12 · SOLUTION OVERVIEW */}
+      <section data-rail="12" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: SURFACE }}>
         <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
-          <Eyebrow>11 / Solution Overview</Eyebrow>
+          <Eyebrow>12 / Solution Overview</Eyebrow>
           <H2>Three portals. <span style={{ color: ACCENT }}>One trust engine.</span></H2>
           <Lede>Rane Agro Tech solves the full agri-parts lifecycle — from a farmer searching for a compatible part to a mechanic closing a verified job and a dealer syncing real-time inventory.</Lede>
           <div style={{ marginTop: 64, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 16 }}>
@@ -696,10 +914,10 @@ export function RaneAgroTechCaseStudy({ onBack }: { onBack: () => void }) {
         </div>
       </section>
 
-      {/* 12 · WORKFLOW */}
-      <section data-rail="12" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)' }}>
+      {/* 13 · WORKFLOW */}
+      <section data-rail="13" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)' }}>
         <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
-          <Eyebrow>12 / End-to-end Workflow</Eyebrow>
+          <Eyebrow>13 / End-to-end Workflow</Eyebrow>
           <H2>From breakdown to <span style={{ color: ACCENT }}>verified repair in five steps.</span></H2>
           <div style={{ marginTop: 64, display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 12 }} className="r-flow-steps">
             {[
@@ -721,10 +939,10 @@ export function RaneAgroTechCaseStudy({ onBack }: { onBack: () => void }) {
         </div>
       </section>
 
-      {/* 13 · IMPACT */}
-      <section data-rail="13" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: SURFACE }}>
+      {/* 14 · IMPACT */}
+      <section data-rail="14" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: SURFACE }}>
         <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
-          <Eyebrow>13 / Impact</Eyebrow>
+          <Eyebrow>14 / Impact</Eyebrow>
           <H2>What <span style={{ color: ACCENT }}>changed.</span></H2>
           <div style={{ marginTop: 64, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 16 }}>
             {[
@@ -771,10 +989,10 @@ export function RaneAgroTechCaseStudy({ onBack }: { onBack: () => void }) {
         </div>
       </section>
 
-      {/* 14 · BEFORE & AFTER */}
-      <section data-rail="14" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)' }}>
+      {/* 15 · BEFORE & AFTER */}
+      <section data-rail="15" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)' }}>
         <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
-          <Eyebrow>14 / Before &amp; After</Eyebrow>
+          <Eyebrow>15 / Before &amp; After</Eyebrow>
           <H2>Guesswork is over. <span style={{ color: ACCENT }}>Rane fixed it.</span></H2>
           <div style={{ marginTop: 64, display: 'flex', flexDirection: 'column', gap: 0 }}>
             {[
@@ -796,10 +1014,10 @@ export function RaneAgroTechCaseStudy({ onBack }: { onBack: () => void }) {
         </div>
       </section>
 
-      {/* 15 · KEY DECISIONS */}
-      <section data-rail="15" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: SURFACE }}>
+      {/* 16 · KEY DECISIONS */}
+      <section data-rail="16" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: SURFACE }}>
         <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
-          <Eyebrow>15 / Key Decisions</Eyebrow>
+          <Eyebrow>16 / Key Decisions</Eyebrow>
           <H2>Four calls that <span style={{ color: ACCENT }}>defined the product.</span></H2>
           <Lede>Not every decision was obvious at the time. These four shaped the product more than anything else.</Lede>
           <div style={{ marginTop: 64, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16 }}>
@@ -820,10 +1038,10 @@ export function RaneAgroTechCaseStudy({ onBack }: { onBack: () => void }) {
         </div>
       </section>
 
-      {/* 16 · REFLECTION */}
-      <section data-rail="16" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)' }}>
+      {/* 17 · REFLECTION */}
+      <section data-rail="17" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)' }}>
         <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
-          <Eyebrow>16 / Reflection</Eyebrow>
+          <Eyebrow>17 / Reflection</Eyebrow>
           <H2>What this project <span style={{ color: ACCENT }}>taught me.</span></H2>
           <div style={{ marginTop: 64, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16 }}>
             {[
@@ -841,10 +1059,10 @@ export function RaneAgroTechCaseStudy({ onBack }: { onBack: () => void }) {
         </div>
       </section>
 
-      {/* 17 · NEXT */}
-      <section data-rail="17" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: BG }}>
+      {/* 18 · NEXT */}
+      <section data-rail="18" style={{ padding: 'clamp(80px,10vw,140px) clamp(16px,5vw,32px)', background: BG }}>
         <div style={{ maxWidth: MAX_W, margin: '0 auto' }}>
-          <Eyebrow>17 / Future Scope</Eyebrow>
+          <Eyebrow>18 / Future Scope</Eyebrow>
           <H2>What comes <span style={{ color: ACCENT }}>next.</span></H2>
           <Lede>The platform was designed to grow. These are the next capabilities based on usage patterns and field feedback observed after launch.</Lede>
           <div style={{ marginTop: 64, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 16 }}>
